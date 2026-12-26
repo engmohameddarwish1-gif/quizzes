@@ -16,7 +16,7 @@
 
 ## إضافة اختبار جديد
 
-1. اعمل ملف جديد في `data/`، مثلاً `data/biology.js`:
+1. اعمل ملف جديد في `data/`، مثلاً `data/biology.js` (شوف الملفات الموجودة في `data/` كنماذج حقيقية):
 
 ```js
 window.QUIZ_DATA = window.QUIZ_DATA || {};
@@ -68,7 +68,7 @@ window.QUIZ_DATA['biology'] = {
 
 ```js
 window.QUIZ_MANIFEST = [
-  { id: 'sample', title: 'اختبار تجريبي (نموذج)', subtitle: '...', file: 'data/sample.js', count: 6 },
+  { id: 'l1', title: 'محاضرة 1', subtitle: '...', file: 'data/l1.js', count: 9 },
   { id: 'biology', title: 'أحياء — الفصل الأول', subtitle: 'الفصل الأول', file: 'data/biology.js', count: 5 }
 ];
 ```
