@@ -83,3 +83,9 @@ window.QUIZ_MANIFEST = [
 - `match` بياخد نصيب جزئي: كل اختيار صح بيتحسب لوحده، والسؤال بيكمل نص درجة لو ناقص.
 - مفيش أي بيانات بتتخزن: مفيش localStorage ولا كوكيز ولا سيرفر.
 - ملفات المشروع: `index.html` (الهيكل)، `assets/styles.css` (الشكل)، `assets/app.js` (المحرّك)، `data/` (المحتوى).
+
+## النشر
+
+- الموقع مستضاف على GitHub Pages من ريبو `engmohameddarwish1-gif/quizzes` (مجاني، من غير كريدت).
+- بعد أي تعديل: `python3 build.py` (بيحدّث رقم النسخة في `index.html` عشان المتصفح ما يقراش نسخة قديمة من الكاش) ثم رفع الملفات.
+- رقم النسخة بيظهر في `index.html` كـ `?v=xxxxxxxx` على ملفات `app.js` و`styles.css` و`data/index.js`، و`window.QUIZ_VERSION` بيتبعت مع كل ملف اختبار في `data/`.
