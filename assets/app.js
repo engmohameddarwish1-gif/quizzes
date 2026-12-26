@@ -80,7 +80,7 @@
     var entry = manifestEntry(id);
     if (!entry) return cb(null);
     var s = document.createElement('script');
-    s.src = entry.file;
+    s.src = entry.file + (window.QUIZ_VERSION ? ('?v=' + window.QUIZ_VERSION) : '');
     s.onload = function () { cb(DATA[id] || null); };
     s.onerror = function () { cb(null); };
     document.head.appendChild(s);
@@ -171,12 +171,25 @@
     var done = !!state.committed[state.idx];
     var res = done ? grade(q, saved) : null;
 
+    var okCount = 0, badCount = 0;
+    for (var ci = 0; ci < state.qs.length; ci++) {
+      if (state.committed[ci]) {
+        if (grade(state.qs[ci], state.answers[ci]).score === 1) okCount++; else badCount++;
+      }
+    }
+    pct = total ? Math.round(((okCount + badCount) / total) * 100) : 0;
+
     var html = '';
     html += '<header class="topbar"><div class="topbar-in">'
          +   '<button class="icon-btn" data-act="topback" aria-label="رجوع">&#8594;</button>'
-         +   '<div class="tb-title"><span class="tb-name">' + esc(state.quiz.title) + '</span>'
-         +   '<span class="tb-sub">سؤال ' + (state.idx + 1) + ' من ' + total + '</span></div>'
-         + '</div><div class="progress"><i style="width:' + pct + '%"></i></div></header>';
+         +   '<div class="tb-title"><span class="tb-name">' + esc(state.quiz.title) + '</span></div>'
+         + '</div><div class="progress"><i style="width:' + pct + '%"></i></div>'
+         + '<div class="qstatus" aria-live="polite">'
+         +   '<span>سؤال <b>' + (state.idx + 1) + '</b> من <b>' + total + '</b></span>'
+         +   '<span class="qs-score"><span class="qs-ok">صح <b>' + okCount + '</b></span>'
+         +   (badCount ? '<span class="qs-bad">غلط <b>' + badCount + '</b></span>' : '')
+         +   '</span>'
+         + '</div></header>';
 
     html += '<main class="wrap"><div class="qcard">';
     html += '<div class="qmeta"><span class="chip">' + esc(TYPE_LABEL[q.type] || 'سؤال') + '</span>'
