@@ -65,7 +65,7 @@ window.QUIZ_DATA['l2'] = {
         { text: 'Salids', answers: { order: 'الأريديسولز (Aridisols)' } },
         { text: 'Aquepts', answers: { order: 'الإنسبتيسولز (Inceptisols)' } }
       ],
-      note: 'Fluvents: أراضي رواسب نهرية حديثة. Torrerts: شقوقها مفتوحة معظم العام. Salids: فيها أفق أملاح (Salic). Aquepts: صرفها سيئ.'
+      note: 'الإنتيسولز أراضي رواسب نهرية حديثة (Fluvents)، والفيرتيسولز شقوقها مفتوحة معظم العام (Torrerts)، والأريديسولز فيها أفق أملاح (Salids)، والإنسبتيسولز صرفها سيئ (Aquepts).'
     },
     {
       type: 'fill',
