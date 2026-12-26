@@ -14,7 +14,7 @@ window.QUIZ_DATA['l1'] = {
       type: 'truefalse',
       q: 'نظام تقسيم 1938 كان بيعتمد في مستوياته العليا على 3 رتب رئيسية: النطاقية، والداخل نطاقية، واللا نطاقية.',
       answer: true,
-      note: 'نظام Baldwin و Kellogg و Thorp و Smith، واستمر من 1938 لحد 1965.'
+      note: 'نظام 1938 اللي وضعه أربعة علماء (Baldwin, Kellogg, Thorp, Smith)، واستمر من 1938 لحد 1965.'
     },
     {
       type: 'mcq',
