@@ -153,3 +153,40 @@ a{color:inherit}
 .result-actions{display:grid;gap:10px;margin-top:18px}
 .result-actions .btn{width:100%;flex:none}
 .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+
+/* ---------- inline feedback (per question) ---------- */
+.opt.locked{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ok .mark{background:var(--ok);border-color:var(--ok)}
+.opt.ok .mark::after{content:"✓"}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.bad .mark{background:var(--bad);border-color:var(--bad)}
+.opt.bad .mark::after{content:"✕"}
+.opt.reveal{border-color:var(--ok);border-style:dashed}
+.opt.reveal .mark{border-color:var(--ok);color:var(--ok)}
+.opt.reveal .mark::after{content:"✓"}
+
+.tf-btn.locked{cursor:default}
+.tf-btn.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.tf-btn.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.tf-btn.reveal{border-color:var(--ok);border-style:dashed;color:var(--ok)}
+
+.answer-input:disabled{background:#f8f9fd;opacity:1;-webkit-text-fill-color:var(--ink)}
+.answer-input.ok{border-color:var(--ok);box-shadow:0 0 0 3px rgba(21,128,61,.12)}
+.answer-input.bad{border-color:var(--bad);box-shadow:0 0 0 3px rgba(200,30,30,.10)}
+
+.mfield.ok select{border-color:var(--ok);background:var(--ok-soft)}
+.mfield.bad select{border-color:var(--bad);background:var(--bad-soft)}
+.mfield select:disabled{opacity:1}
+
+.fb{margin-top:16px;border-radius:14px;padding:14px;border:1px solid var(--line)}
+.fb.ok{background:var(--ok-soft);border-color:#bfe6cd}
+.fb.bad{background:var(--bad-soft);border-color:#f3c6c6}
+.fb-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
+.fb.ok .fb-head{color:var(--ok)}
+.fb.bad .fb-head{color:var(--bad)}
+.fb-mark{font-size:18px}
+.fb-line{margin-top:8px;font-size:14.5px;color:#4b5563;overflow-wrap:anywhere}
+.fb-line b{color:var(--ink);font-weight:700}
+.fb-line.corr b{color:var(--ok)}
+.fb-note{margin-top:10px;background:#fff;border-radius:10px;padding:9px 11px;font-size:14px;color:#374151;line-height:1.7}
