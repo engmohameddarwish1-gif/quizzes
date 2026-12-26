@@ -65,26 +65,26 @@ window.QUIZ_DATA['l2'] = {
         { text: 'Salids', answers: { order: 'الأريديسولز (Aridisols)' } },
         { text: 'Aquepts', answers: { order: 'الإنسبتيسولز (Inceptisols)' } }
       ],
-      note: 'Fluvents أراضي رواسب نهرية حديثة، وTorrerts شقوقها مفتوحة معظم العام، وSalids فيها أفق أملاح (Salic)، وAquepts صرفها سيئ.'
+      note: 'Fluvents أراضي رواسب نهرية حديثة، و Torrerts شقوقها مفتوحة معظم العام، و Salids فيها أفق أملاح (Salic)، و Aquepts صرفها سيئ.'
     },
     {
       type: 'fill',
       q: 'لو الفرق بين متوسط حرارة الصيف ومتوسط حرارة الشتاء أقل من 5°م، بنضيف المقطع ______ قبل اسم النطاق الحراري.',
       accept: ['Iso', 'iso', 'إيزو', 'ايزو', 'أيزو'],
-      hint: 'زي Isothermic وIsohyperthermic.'
+      hint: 'زي Isothermic و Isohyperthermic.'
     },
     {
       type: 'truefalse',
       q: 'درجة حرارة التربة بتتقاس على عمق 50 سم من السطح (أو عند الطبقة الصخرية، أيهما أقرب).',
       answer: true,
-      note: 'النطاقات الحرارية: Pergelic أقل من 0، وMesic من 8 لأقل من 15، وThermic من 15 لأقل من 22، وHyperthermic أكتر من 22.'
+      note: 'النطاقات الحرارية: Pergelic أقل من 0، و Mesic من 8 لأقل من 15، و Thermic من 15 لأقل من 22، و Hyperthermic أكتر من 22.'
     },
     {
       type: 'mcq',
       q: 'النطاق الرطوبي اللي بتجف فيه التربة أكتر من 90 يوم متجمعة وأقل من 180 يوم في السنة اسمه إيه؟',
       options: ['Ustic', 'Udic', 'Xeric', 'Perudic'],
       answer: 0,
-      note: 'Udic مبتجفش أكتر من 90 يوم متجمعة، وXeric شتاؤه رطب وصيفه جاف، وPerudic الأمطار بتزيد على البخر-نتح كل شهر.'
+      note: 'Udic مبتجفش أكتر من 90 يوم متجمعة، و Xeric شتاؤه رطب وصيفه جاف، و Perudic الأمطار بتزيد على البخر-نتح كل شهر.'
     }
   ]
 };
