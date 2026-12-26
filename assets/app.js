@@ -9,7 +9,7 @@
   var MANIFEST = window.QUIZ_MANIFEST || [];
   var DATA = window.QUIZ_DATA || (window.QUIZ_DATA = {});
 
-  var state = { quizId: null, quiz: null, qs: [], idx: 0, answers: [], finished: false };
+  var state = { quizId: null, quiz: null, qs: [], idx: 0, answers: [], committed: [], finished: false };
 
   var TYPE_LABEL = {
     mcq: 'اختيار من متعدد',
@@ -25,6 +25,7 @@
     describe: '',
     match: 'اختر التصنيف المناسب لكل عنصر'
   };
+  var CHECK_TYPES = { fill: 1, describe: 1, match: 1 };
 
   /* ----------------------------- helpers ----------------------------- */
   function esc(s) {
@@ -39,10 +40,10 @@
   function normalize(s) {
     if (s == null) return '';
     var out = String(s).toLowerCase().replace(DIACRITICS, '');
-    out = out.replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627'); // أ إ آ ٱ -> ا
-    out = out.replace(/[\u0649\u0626]/g, '\u064A');             // ى ئ -> ي
-    out = out.replace(/\u0624/g, '\u0648');                     // ؤ -> و
-    out = out.replace(/\u0629/g, '\u0647');                     // ة -> ه
+    out = out.replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627');
+    out = out.replace(/[\u0649\u0626]/g, '\u064A');
+    out = out.replace(/\u0624/g, '\u0648');
+    out = out.replace(/\u0629/g, '\u0647');
     out = out.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 1632); });
     out = out.replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 1776); });
     out = out.replace(/[^\p{L}\p{N}\s]/gu, ' ');
@@ -66,7 +67,7 @@
     return t;
   }
 
-  function scrollTop() { window.scrollTo(0, 0); }
+  function nl(s) { return esc(s).replace(/\n/g, '<br>'); }
 
   /* --------------------------- quiz loading --------------------------- */
   function manifestEntry(id) {
@@ -118,7 +119,7 @@
     state.quiz = null; state.qs = []; state.answers = []; state.idx = 0;
     document.title = 'اختبارات';
     var html = '<div class="wrap">';
-    html += '<div class="hero"><h1>اختبارات</h1><p>اختار الاختبار وابدأ. ترتيب الأسئلة والاختيارات بيتغير كل مرة.</p></div>';
+    html += '<div class="hero"><h1>اختبارات</h1><p>اختار الاختبار وابدأ. ترتيب الأسئلة والاختيارات بيتغير كل مرة، والتصحيح بيظهر بعد كل سؤال.</p></div>';
     if (!MANIFEST.length) {
       html += '<div class="empty">مفيش اختبارات متاحة لسه.</div>';
     } else {
@@ -136,7 +137,7 @@
     html += '<p class="foot">الاختبار بيشتغل من غير تسجيل دخول، ومش بيحفظ أي إجابات.</p>';
     html += '</div>';
     app.innerHTML = html;
-    scrollTop();
+    window.scrollTo(0, 0);
   }
 
   function startQuiz(id) {
@@ -149,6 +150,7 @@
       state.quiz = quiz;
       state.qs = prepare(quiz);
       state.answers = new Array(state.qs.length);
+      state.committed = new Array(state.qs.length);
       state.idx = 0;
       state.finished = false;
       document.title = quiz.title || 'اختبار';
@@ -161,11 +163,13 @@
   }
 
   /* ---------------------------- question UI --------------------------- */
-  function renderQuestion() {
+  function renderQuestion(keepScroll) {
     var q = state.qs[state.idx];
     var total = state.qs.length;
     var pct = Math.round((state.idx / total) * 100);
     var saved = state.answers[state.idx];
+    var done = !!state.committed[state.idx];
+    var res = done ? grade(q, saved) : null;
 
     var html = '';
     html += '<header class="topbar"><div class="topbar-in">'
@@ -183,27 +187,44 @@
     if (q.type === 'mcq') {
       html += '<div class="opts">';
       (q._options || []).forEach(function (o, i) {
-        var sel = (saved === i) ? ' sel' : '';
-        html += '<button type="button" class="opt' + sel + '" data-act="opt" data-i="' + i + '" role="radio" aria-checked="' + (saved === i) + '">'
+        var cls = '';
+        if (done) {
+          if (i === saved) cls = o.ok ? ' ok' : ' bad';
+          else if (o.ok) cls = ' reveal';
+        } else if (saved === i) {
+          cls = ' sel';
+        }
+        html += '<button type="button" class="opt' + cls + (done ? ' locked' : '') + '" data-act="' + (done ? 'noop' : 'opt') + '" data-i="' + i + '" role="radio" aria-checked="' + (saved === i) + '">'
              +  '<span class="mark"></span><span class="txt">' + esc(o.text) + '</span></button>';
       });
       html += '</div>';
     }
 
     if (q.type === 'truefalse') {
-      html += '<div class="tf">'
-           +  '<button type="button" class="tf-btn' + (saved === true ? ' sel' : '') + '" data-act="tf" data-v="1"><span class="ico">&#10003;</span>صح</button>'
-           +  '<button type="button" class="tf-btn' + (saved === false ? ' sel' : '') + '" data-act="tf" data-v="0"><span class="ico">&#10007;</span>غلط</button>'
-           +  '</div>';
+      html += '<div class="tf">';
+      [{ v: true, label: 'صح', ico: '&#10003;' }, { v: false, label: 'غلط', ico: '&#10007;' }].forEach(function (b) {
+        var cls = '';
+        if (done) {
+          if (saved === b.v) cls = (q.answer === b.v) ? ' ok' : ' bad';
+          else if (q.answer === b.v) cls = ' reveal';
+        } else if (saved === b.v) {
+          cls = ' sel';
+        }
+        html += '<button type="button" class="tf-btn' + cls + (done ? ' locked' : '') + '" data-act="' + (done ? 'noop' : 'tf') + '" data-v="' + (b.v ? '1' : '0') + '">'
+             +  '<span class="ico">' + b.ico + '</span>' + b.label + '</button>';
+      });
+      html += '</div>';
     }
 
     if (q.type === 'fill' || q.type === 'describe') {
       if (q.type === 'describe' && (q.desc || q.description)) {
         html += '<div class="desc"><span class="lbl">الوصف</span>' + esc(q.desc || q.description) + '</div>';
       }
-      html += '<input class="answer-input" data-act="text" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" '
+      var icls = done ? (res.score === 1 ? ' ok' : ' bad') : '';
+      html += '<input class="answer-input' + icls + '" data-act="text" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" '
+           +  (done ? 'disabled ' : '')
            +  'placeholder="اكتب الإجابة هنا" value="' + esc(typeof saved === 'string' ? saved : '') + '">';
-      if (q.hint) html += '<p class="hintline">تلميح: ' + esc(q.hint) + '</p>';
+      if (q.hint && !done) html += '<p class="hintline">تلميح: ' + esc(q.hint) + '</p>';
     }
 
     if (q.type === 'match') {
@@ -212,10 +233,14 @@
         var a = (saved && saved[i]) || {};
         html += '<div class="mitem"><div class="mterm">' + esc(it.text) + '</div><div class="mfields">';
         (q.fields || []).forEach(function (f) {
-          html += '<label class="mfield"><span>' + esc(f.label) + '</span><select data-act="sel" data-item="' + i + '" data-field="' + esc(f.key) + '">'
+          var given = a[f.key] || '';
+          var target = (it.answers && it.answers[f.key]) || '';
+          var fcls = '';
+          if (done) fcls = (given && normalize(given) === normalize(target)) ? ' ok' : ' bad';
+          html += '<label class="mfield' + fcls + '"><span>' + esc(f.label) + '</span><select data-act="' + (done ? 'noop' : 'sel') + '" data-item="' + i + '" data-field="' + esc(f.key) + '"' + (done ? ' disabled' : '') + '>'
                +  '<option value="">— اختر —</option>';
           (f.options || []).forEach(function (op) {
-            html += '<option value="' + esc(op) + '"' + (a[f.key] === op ? ' selected' : '') + '>' + esc(op) + '</option>';
+            html += '<option value="' + esc(op) + '"' + (given === op ? ' selected' : '') + '>' + esc(op) + '</option>';
           });
           html += '</select></label>';
         });
@@ -224,21 +249,78 @@
       html += '</div>';
     }
 
+    if (done) html += feedbackHtml(q, res);
+
     html += '</div><div class="spacer"></div></main>';
 
     var last = (state.idx === total - 1);
+    var needsCheck = !!CHECK_TYPES[q.type];
+    var label = done ? (last ? 'اعرض النتيجة' : 'التالي') : (needsCheck ? 'تحقق من الإجابة' : 'التالي');
+
     html += '<div class="nav"><div class="nav-in">'
          +  (state.idx > 0 ? '<button class="btn btn-ghost" data-act="prev">السابق</button>' : '')
-         +  '<button class="btn btn-primary" data-act="next">' + (last ? 'اعرض النتيجة' : 'التالي') + '</button>'
+         +  '<button class="btn btn-primary" data-act="next">' + label + '</button>'
          +  '</div></div>';
 
+    var y = window.scrollY;
     app.innerHTML = html;
-    scrollTop();
-
-    var input = app.querySelector('.answer-input');
-    if (input) {
-      input.addEventListener('input', function () { state.answers[state.idx] = input.value; });
+    if (keepScroll) {
+      var header = app.querySelector('.topbar');
+      var hh = header ? header.getBoundingClientRect().height : 0;
+      var card = app.querySelector('.qcard');
+      var fb = app.querySelector('.fb');
+      var cardTop = card ? card.getBoundingClientRect().top + window.scrollY : 0;
+      if (card && (card.offsetHeight + hh + 20) <= window.innerHeight) {
+        window.scrollTo(0, Math.max(0, cardTop - hh - 8));
+      } else if (fb) {
+        window.scrollTo(0, Math.max(0, fb.getBoundingClientRect().top + window.scrollY - hh - 10));
+      } else {
+        window.scrollTo(0, y);
+      }
+    } else {
+      window.scrollTo(0, 0);
     }
+
+    // keep the primary button in sync with the typed answer
+    var btn = app.querySelector('[data-act="next"]');
+    var input = app.querySelector('.answer-input');
+    function sync() {
+      if (!btn || !needsCheck || done) return;
+      btn.disabled = !hasInput(q);
+    }
+    if (input) {
+      input.addEventListener('input', function () {
+        state.answers[state.idx] = input.value;
+        sync();
+      });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && hasInput(q)) { e.preventDefault(); commit(); }
+      });
+    }
+    app.addEventListener('change', sync);
+    sync();
+  }
+
+  function feedbackHtml(q, r) {
+    var full = r.score === 1;
+    var partial = !full && r.score > 0;
+    var cls = full ? 'ok' : 'bad';
+    var head = full ? 'إجابة صح' : (partial ? 'إجابة ناقصة' : 'إجابة غلط');
+    var mark = full ? '&#10003;' : (partial ? '&#177;' : '&#10007;');
+    var h = '<div class="fb ' + cls + '">';
+    h += '<div class="fb-head"><span class="fb-mark">' + mark + '</span><span>' + head + '</span></div>';
+    if (q.type === 'match') {
+      if (!full) {
+        h += '<div class="fb-line">اللي ناقص: <b>' + nl(r.wrongStudent) + '</b></div>';
+        h += '<div class="fb-line corr">الصح: <b>' + nl(r.wrongCorrect) + '</b></div>';
+      }
+    } else {
+      h += '<div class="fb-line">إجابتك: <b>' + nl(r.student) + '</b></div>';
+      if (!full) h += '<div class="fb-line corr">الصح: <b>' + nl(r.correct) + '</b></div>';
+    }
+    if (r.note) h += '<div class="fb-note">' + esc(r.note) + '</div>';
+    h += '</div>';
+    return h;
   }
 
   function readAnswer() {
@@ -261,6 +343,20 @@
     }
   }
 
+  function hasInput(q) {
+    if (q.type === 'fill' || q.type === 'describe') {
+      var input = app.querySelector('.answer-input');
+      return !!(input && input.value.trim() !== '');
+    }
+    if (q.type === 'match') {
+      var sels = app.querySelectorAll('select[data-item]');
+      if (!sels.length) return false;
+      for (var i = 0; i < sels.length; i++) if (!sels[i].value) return false;
+      return true;
+    }
+    return true;
+  }
+
   function isEmptyAnswer(a) {
     if (a == null) return true;
     if (typeof a === 'string') return a.trim() === '';
@@ -269,6 +365,20 @@
       return true;
     }
     return false;
+  }
+
+  function commit() {
+    var q = state.qs[state.idx];
+    readAnswer();
+    if (!hasInput(q)) return;
+    state.committed[state.idx] = true;
+    renderQuestion(true);
+  }
+
+  function onPrimary() {
+    var q = state.qs[state.idx];
+    if (!state.committed[state.idx] && CHECK_TYPES[q.type]) { commit(); return; }
+    next();
   }
 
   function next() {
@@ -291,7 +401,7 @@
 
   /* ------------------------------ grading ----------------------------- */
   function grade(q, ans) {
-    var r = { score: 0, student: '', correct: '', note: q.note || q.explain || '' };
+    var r = { score: 0, student: '', correct: '', note: q.note || q.explain || '', wrongStudent: '', wrongCorrect: '' };
 
     if (q.type === 'mcq') {
       var opts = q._options || [];
@@ -320,24 +430,30 @@
       var items = q._items || [];
       var totalF = items.length * fields.length;
       var good = 0;
-      var stuLines = [], corLines = [];
+      var stuLines = [], corLines = [], badStu = [], badCor = [];
       items.forEach(function (it, idx) {
         var a = (ans && ans[idx]) || {};
-        var sParts = [], cParts = [];
+        var sParts = [], cParts = [], bad = false;
         fields.forEach(function (f) {
           var target = (it.answers && it.answers[f.key]) || '';
           var given2 = a[f.key] || '';
           if (given2 && normalize(given2) === normalize(target)) good++;
+          else bad = true;
           sParts.push(given2 ? given2 : '—');
           cParts.push(target);
         });
         stuLines.push(it.text + ': ' + sParts.join(' / '));
         corLines.push(it.text + ': ' + cParts.join(' / '));
+        if (bad) {
+          badStu.push(it.text + ': ' + sParts.join(' / '));
+          badCor.push(it.text + ': ' + cParts.join(' / '));
+        }
       });
       r.score = totalF ? good / totalF : 0;
       r.student = stuLines.join('\n');
       r.correct = corLines.join('\n');
-      if (r.score > 0 && r.score < 1) r.note = (r.note ? r.note + ' — ' : '') + 'إجابة ناقصة: ' + good + ' من ' + totalF;
+      r.wrongStudent = badStu.join('\n');
+      r.wrongCorrect = badCor.join('\n');
     } else {
       r.student = '—';
       r.correct = '—';
@@ -383,9 +499,9 @@
            +  '<div class="rhead"><span class="rn">' + row.n + '</span>'
            +  '<span class="rq">' + promptHtml(q.q) + '</span>'
            +  '<span class="rmark">' + (ok ? '&#10003;' : '&#10007;') + '</span></div>'
-           +  '<div class="rline"><span class="lbl">إجابتك</span> <b>' + esc(row.g.student).replace(/\n/g, '<br>') + '</b></div>';
+           +  '<div class="rline"><span class="lbl">إجابتك</span> <b>' + nl(row.g.student) + '</b></div>';
       if (!ok) {
-        html += '<div class="rline corr"><span class="lbl">الصح</span> <b>' + esc(row.g.correct).replace(/\n/g, '<br>') + '</b></div>';
+        html += '<div class="rline corr"><span class="lbl">الصح</span> <b>' + nl(row.g.correct) + '</b></div>';
       }
       if (row.g.note) html += '<div class="rnote">' + esc(row.g.note) + '</div>';
       html += '</div>';
@@ -401,7 +517,7 @@
 
     app.innerHTML = html;
     document.title = 'النتيجة — ' + (state.quiz.title || 'اختبار');
-    scrollTop();
+    window.scrollTo(0, 0);
   }
 
   /* ------------------------------ events ------------------------------ */
@@ -409,41 +525,30 @@
     var t = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!t) return;
     var act = t.getAttribute('data-act');
+    var q = state.qs[state.idx];
 
     if (act === 'opt') {
       var i = parseInt(t.getAttribute('data-i'), 10);
       state.answers[state.idx] = i;
-      var all = app.querySelectorAll('.opt');
-      for (var k = 0; k < all.length; k++) {
-        all[k].classList.remove('sel');
-        all[k].setAttribute('aria-checked', 'false');
-      }
-      t.classList.add('sel');
-      t.setAttribute('aria-checked', 'true');
+      state.committed[state.idx] = true;
+      renderQuestion(true);
       return;
     }
 
     if (act === 'tf') {
       state.answers[state.idx] = (t.getAttribute('data-v') === '1');
-      var tfs = app.querySelectorAll('.tf-btn');
-      for (var m = 0; m < tfs.length; m++) tfs[m].classList.remove('sel');
-      t.classList.add('sel');
+      state.committed[state.idx] = true;
+      renderQuestion(true);
       return;
     }
 
-    if (act === 'next') { next(); return; }
+    if (act === 'next') { onPrimary(); return; }
     if (act === 'prev') { prev(); return; }
     if (act === 'topback') {
       if (state.idx > 0) prev(); else go('#/');
       return;
     }
     if (act === 'restart') { startQuiz(state.quizId); return; }
-  });
-
-  app.addEventListener('change', function (e) {
-    var t = e.target;
-    if (!t || t.tagName !== 'SELECT' || !t.getAttribute('data-item')) return;
-    readAnswer();
   });
 
   window.addEventListener('hashchange', route);
