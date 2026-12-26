@@ -16,13 +16,13 @@
     truefalse: 'صح وغلط',
     fill: 'أكمل',
     describe: 'توصيف',
-    match: 'رتبة ورتبة فرعية'
+    match: 'رتب وتصنيف'
   };
   var TYPE_HINT = {
     mcq: 'اختر إجابة واحدة',
     truefalse: 'حدد صح أو غلط',
     fill: 'اكتب الكلمة الناقصة',
-    describe: 'اقرأ الوصف واكتب الاسم',
+    describe: '',
     match: 'اختر التصنيف المناسب لكل عنصر'
   };
 
@@ -38,7 +38,7 @@
   // مطابقة متسامحة: تشكيل، همزات، تاء مربوطة/هاء، ياء/ألف مقصورة، أرقام عربية، مسافات وعلامات
   function normalize(s) {
     if (s == null) return '';
-    var out = String(s).replace(DIACRITICS, '');
+    var out = String(s).toLowerCase().replace(DIACRITICS, '');
     out = out.replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627'); // أ إ آ ٱ -> ا
     out = out.replace(/[\u0649\u0626]/g, '\u064A');             // ى ئ -> ي
     out = out.replace(/\u0624/g, '\u0648');                     // ؤ -> و
@@ -176,7 +176,8 @@
 
     html += '<main class="wrap"><div class="qcard">';
     html += '<div class="qmeta"><span class="chip">' + esc(TYPE_LABEL[q.type] || 'سؤال') + '</span>'
-         +  '<span class="qhint">' + esc(TYPE_HINT[q.type] || '') + '</span></div>';
+         +  (TYPE_HINT[q.type] ? '<span class="qhint">' + esc(TYPE_HINT[q.type]) + '</span>' : '')
+         +  '</div>';
     html += '<div class="qtext">' + promptHtml(q.q) + '</div>';
 
     if (q.type === 'mcq') {
