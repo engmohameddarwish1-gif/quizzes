@@ -12,14 +12,14 @@ header h1{margin:0 0 4px;font-size:20px}
 header p{margin:2px 0;font-size:13px;opacity:.93}
 .bar{position:sticky;top:0;z-index:9;background:rgba(255,255,255,.98);border-bottom:1px solid var(--line);
 padding:8px 12px 7px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
-.barrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px}
-#pos{font-weight:700;color:var(--green)}
-.chip{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;margin-inline-start:5px}
+.barrow{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;font-size:12.5px;white-space:nowrap}
+#pos{font-weight:700;color:var(--green);font-size:12.5px}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;margin-inline-start:4px}
 .chip.ok{background:var(--greenbg);color:var(--green)}
 .chip.no{background:var(--redbg);color:var(--red)}
 .spacer{flex:1}
-button.reset,button.undo{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);
-background:#fff;color:var(--muted);cursor:pointer}
+button.reset,button.undo{font:inherit;font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);
+background:#fff;color:var(--muted);cursor:pointer;white-space:nowrap}
 button.undo:disabled{opacity:.4}
 .track{height:5px;background:#e9ece7;border-radius:99px;margin-top:7px;overflow:hidden}
 .fill{height:100%;width:0;background:linear-gradient(90deg,#2e7d32,#66bb6a);transition:width .25s}
@@ -76,7 +76,7 @@ footer{text-align:center;font-size:12.5px;color:var(--muted);padding:10px 14px 3
 <header><h1>أسئلة التشريعات — اختبر نفسك</h1>
 <p>تشريعات الزراعة والبيئة وحقوق الإنسان · كلية الزراعة، جامعة القاهرة</p>
 <p>١٧٥ سؤالًا من ٤ امتحانات: ٨٠ اختيار من متعدد + ٩٥ صح وخطأ</p></header>
-<div class="bar"><div class="barrow"><span id="pos">السؤال ١ من ١٧٥</span><span><span class="chip ok" id="cok">صح ٠</span><span class="chip no" id="cno">غلط ٠</span></span><span class="spacer"></span><button class="undo" id="undo" disabled>رجّع آخر سؤال</button><button class="reset" id="reset">من الأول</button></div><div class="track"><div class="fill" id="fill"></div></div></div>
+<div class="bar"><div class="barrow"><span id="pos">السؤال ١ من ١٧٥</span><span><span class="chip ok" id="cok">صح ٠</span><span class="chip no" id="cno">غلط ٠</span></span><span class="spacer"></span><button class="undo" id="undo" disabled>رجّع</button><button class="reset" id="reset">من الأول</button></div><div class="track"><div class="fill" id="fill"></div></div></div>
 <nav><a href="#p0">يونيو ٢٠٢٥</a><a href="#p1">أغسطس ٢٠٢٥</a><a href="#p2">يناير ٢٠٢٦</a><a href="#p3">يونيو ٢٠٢٦</a><a href="#rules">خلاصة القواعد</a></nav>
 <main>
 <p class="intro">الإجابة الصح من مفتاح التصحيح في ملفك نفسه، والسبب مكتوب من الملخص والمحاضرات. اقرا السؤال واختار، وأول ما تجاوب هيظهرلك صح ولا غلط + الإجابة الصح + السبب، والسؤال بيتقفل. إجاباتك محفوظة على جهازك لو قفلت الصفحة ورجعت.</p>
